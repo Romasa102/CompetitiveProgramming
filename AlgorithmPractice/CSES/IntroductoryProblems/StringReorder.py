@@ -17,6 +17,7 @@ def si(): return input().rstrip()
 
 def main():
     s = si()
+    charC = []
     
 
 main()
