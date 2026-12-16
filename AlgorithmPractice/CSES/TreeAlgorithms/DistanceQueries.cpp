@@ -5,11 +5,16 @@ using ll = long long;
 #define rep(i,n) for(ll i = 0; i < (n); ++i)
 using P = pair<ll,ll>;
 map<ll,vector<ll>> mp;
-
+vector<vector<ll>> premp;
 vector<ll> dist;
+vector<bool> visited;
+vector<vector<ll>> up;
 void dfs(ll x){
-    for(auto i : mp[x]){
+    for(auto i : premp[x]){
+        if(dist[i]!=-1)continue;
         dist[i] = dist[x]+1;
+        mp[x].push_back(i);
+        up[i][0]=x;
         dfs(i);
     }
 }
@@ -18,16 +23,19 @@ int main(){
     cin.tie(nullptr);
     ll n,q;
     cin >> n >> q;
-
-    vector<vector<ll>> up(n,vector<ll>(19,-1));
+    premp.resize(n,vector<ll>());
+    up.resize(n,vector<ll>(19,-1));
     repp(i,1,n){
-        ll b;
-        cin >> b;
-        b--;
-        mp[b].push_back(i);
-        up[i][0]=b;
+        ll a,b;
+        cin >> a >> b;
+        a--;b--;
+        premp[a].push_back(b);
+        premp[b].push_back(a);
     }
     up[0][0]=-1;
+    dist.resize(n,-1);
+    dist[0]=0;
+    dfs(0);
     repp(j,1,19){
         rep(i,n){
             if(up[i][j-1]==-1){
@@ -37,9 +45,6 @@ int main(){
             up[i][j] = up[up[i][j-1]][j-1];
         }
     }
-    dist.resize(n,-1);
-    dist[0]=0;
-    dfs(0);
     rep(_,q){
         ll a,b;
         cin >> a >> b;
@@ -59,7 +64,7 @@ int main(){
             b = up[b][ded];
         }
         if(a==b){
-            cout << ans << endl;
+            cout << ans << "\n";
         }else{
             ll ded = 18;
             ll cur = 1LL<<18;
@@ -73,11 +78,11 @@ int main(){
                 cur /= 2;
             }
             if(a==b){
-                cout << ans << endl;
+                cout << ans << "\n";
             }else{
                 a = up[a][0];
                 b = up[b][0];
-                cout << ans + 2<< endl;
+                cout << ans + 2<< "\n";
             }
         }
     }
