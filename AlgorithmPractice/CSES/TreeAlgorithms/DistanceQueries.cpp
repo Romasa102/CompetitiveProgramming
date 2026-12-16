@@ -1,0 +1,84 @@
+#include <bits/stdc++.h>
+using namespace std;
+#define repp(i, c, n) for (ll i = c; i < (n); ++i)
+using ll = long long;
+#define rep(i,n) for(ll i = 0; i < (n); ++i)
+using P = pair<ll,ll>;
+map<ll,vector<ll>> mp;
+
+vector<ll> dist;
+void dfs(ll x){
+    for(auto i : mp[x]){
+        dist[i] = dist[x]+1;
+        dfs(i);
+    }
+}
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    ll n,q;
+    cin >> n >> q;
+
+    vector<vector<ll>> up(n,vector<ll>(19,-1));
+    repp(i,1,n){
+        ll b;
+        cin >> b;
+        b--;
+        mp[b].push_back(i);
+        up[i][0]=b;
+    }
+    up[0][0]=-1;
+    repp(j,1,19){
+        rep(i,n){
+            if(up[i][j-1]==-1){
+                up[i][j]=-1;
+                continue;
+            }
+            up[i][j] = up[up[i][j-1]][j-1];
+        }
+    }
+    dist.resize(n,-1);
+    dist[0]=0;
+    dfs(0);
+    rep(_,q){
+        ll a,b;
+        cin >> a >> b;
+        a--;b--;
+        if(dist[a] > dist[b])swap(a,b);
+        ll k = dist[b]-dist[a];
+        ll ans = k;
+        ll ded = 18;
+        ll cur = 1LL<<18;
+        while(k>0 && b!=-1){
+            if(k<cur){
+                cur/=2;
+                ded--;
+                continue;
+            }
+            k-=cur;
+            b = up[b][ded];
+        }
+        if(a==b){
+            cout << ans << endl;
+        }else{
+            ll ded = 18;
+            ll cur = 1LL<<18;
+            while(ded >= 0 && a!=b){
+                if(up[b][ded] != up[a][ded]){
+                    a = up[a][ded];
+                    b = up[b][ded];
+                    ans += cur * 2;
+                }
+                ded--;
+                cur /= 2;
+            }
+            if(a==b){
+                cout << ans << endl;
+            }else{
+                a = up[a][0];
+                b = up[b][0];
+                cout << ans + 2<< endl;
+            }
+        }
+    }
+}
