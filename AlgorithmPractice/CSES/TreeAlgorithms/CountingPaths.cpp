@@ -9,7 +9,9 @@ vector<vector<ll>> premp;
 vector<ll> dist;
 vector<bool> visited;
 vector<vector<ll>> up;
-vector<ll> EndCounter;
+vector<ll> startCounter;
+vector<ll> endCounter;
+vector<ll> ans;
 void dfs(ll x){
     for(auto i : premp[x]){
         if(dist[i]!=-1)continue;
@@ -19,14 +21,24 @@ void dfs(ll x){
         dfs(i);
     }
 }
+void dfs2(ll x,ll cur){
+    ll val = cur + startCounter[x];
+    ans[x] = val;
+    val -= endCounter[x];
+    for(auto i : mp[x]){
+        dfs2(i,val);
+    }
+}
 int main(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     ll n,m;
     cin >> n >> m;
     premp.resize(n,vector<ll>());
-    EndCounter.reserve(n,0);
+    endCounter.resize(n,0);
+    startCounter.resize(n,0);
     up.resize(n,vector<ll>(19,-1));
+    ans.resize(n,0);
     repp(i,1,n){
         ll a,b;
         cin >> a >> b;
@@ -51,8 +63,8 @@ int main(){
         ll a,b;
         cin >> a >> b;
         a--;b--;
-        EndCounter[a]--;
-        EndCounter[b]--;
+        endCounter[a]--;
+        endCounter[b]--;
         if(dist[a] > dist[b])swap(a,b);
         ll k = dist[b]-dist[a];
         ll ans = k;
@@ -68,7 +80,7 @@ int main(){
             b = up[b][ded];
         }
         if(a==b){
-            EndCounter[b]++;
+            startCounter[a]++;
         }else{
             ll ded = 18;
             ll cur = 1LL<<18;
@@ -82,12 +94,16 @@ int main(){
                 cur /= 2;
             }
             if(a==b){
-                EndCounter[a]--;
+                startCounter[a]++;
             }else{
                 a = up[a][0];
                 b = up[b][0];
-                cout << ans + 2<< "\n";
+                startCounter[a]++;
             }
         }
     }
+    dfs2(0,0);
+    rep(i,n){
+        cout << ans[i] << " ";
+    }cout << endl;
 }
