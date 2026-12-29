@@ -35,7 +35,7 @@ void dfs2(ll p){
 
 int main(){
     cin >>n;
-
+    
     rep(i,n-1){
         ll a,b;
         cin >> a >> b;
